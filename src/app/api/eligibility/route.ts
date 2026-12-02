@@ -204,15 +204,29 @@ export async function POST(request: Request) {
     }
 
     let needsActivation = false;
+    let emailDelivered = false;
+    let emailWarning: string | undefined;
 
-    if (process.env.WEB3FORMS_ACCESS_KEY) {
-      await sendWithWeb3Forms(data);
-    } else if (process.env.RESEND_API_KEY) {
-      await sendWithResend(data);
-    } else {
-      // Default: FormSubmit → CONTACT_EMAIL (+ client autoresponse)
-      const result = await sendWithFormSubmit(data);
-      needsActivation = result.needsActivation;
+    try {
+      if (process.env.WEB3FORMS_ACCESS_KEY) {
+        await sendWithWeb3Forms(data);
+        emailDelivered = true;
+      } else if (process.env.RESEND_API_KEY) {
+        await sendWithResend(data);
+        emailDelivered = true;
+      } else {
+        // Default: FormSubmit → CONTACT_EMAIL (+ client autoresponse)
+        const result = await sendWithFormSubmit(data);
+        needsActivation = result.needsActivation;
+        emailDelivered = !result.needsActivation;
+      }
+    } catch (emailError) {
+      // Lead is already saved in admin; browser-side FormSubmit may still deliver.
+      console.error("Eligibility email provider failure:", emailError);
+      emailWarning =
+        data.lang === "fr"
+          ? `Demande enregistrée dans l'admin. Vérifiez aussi ${CONTACT_EMAIL} (activation FormSubmit éventuelle).`
+          : `Request saved in admin. Also check ${CONTACT_EMAIL} (FormSubmit may need activation).`;
     }
 
     // SMS confirmation alongside email (non-blocking for the request result).
@@ -252,11 +266,12 @@ export async function POST(request: Request) {
     return NextResponse.json({
       ok: true,
       needsActivation,
+      emailDelivered,
       message: needsActivation
         ? data.lang === "fr"
           ? `Demande enregistrée. Activez FormSubmit via le lien reçu sur ${CONTACT_EMAIL} pour recevoir les prochaines notifications.`
           : `Request saved. Activate FormSubmit via the link sent to ${CONTACT_EMAIL} to receive further notifications.`
-        : undefined,
+        : emailWarning,
     });
   } catch (error) {
     console.error("Eligibility email failure:", error);

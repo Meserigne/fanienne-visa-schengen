@@ -33,7 +33,7 @@ export function ParcoursPage({
   promiseImageKey,
   heroAlt,
   servicesEyebrow,
-  showHeroCta = false,
+  showHeroCta = true,
   showBottomCta = false,
 }: {
   cmsKey: string;
@@ -51,6 +51,8 @@ export function ParcoursPage({
     fr: "Nos services",
     en: "Our services",
   };
+  const pricingCta =
+    lang === "en" ? "Our service pricing" : "Le prix de notre prestation";
 
   return (
     <>
@@ -95,17 +97,30 @@ export function ParcoursPage({
               {t.body}
             </p>
             {showHeroCta ? (
-              <Link
-                href="/#eligibilite"
-                className="inline-flex rounded-full px-7 py-3.5 text-[15px] font-semibold transition-transform duration-200 hover:-translate-y-0.5"
-                style={{
-                  fontFamily: "var(--font-ui)",
-                  background: "var(--brand)",
-                  color: "var(--text-on-dark)",
-                }}
-              >
-                {t.ctaButton}
-              </Link>
+              <div className="flex flex-wrap items-center gap-4">
+                <Link
+                  href="/#eligibilite"
+                  className="inline-flex rounded-full px-7 py-3.5 text-[15px] font-semibold transition-transform duration-200 hover:-translate-y-0.5"
+                  style={{
+                    fontFamily: "var(--font-ui)",
+                    background: "var(--brand)",
+                    color: "var(--text-on-dark)",
+                  }}
+                >
+                  {t.ctaButton}
+                </Link>
+                <Link
+                  href="/#formules"
+                  className="inline-flex rounded-full border px-7 py-3.5 text-[15px] font-semibold transition-transform duration-200 hover:-translate-y-0.5"
+                  style={{
+                    fontFamily: "var(--font-ui)",
+                    borderColor: "rgba(255,255,255,0.35)",
+                    color: "var(--text-on-dark)",
+                  }}
+                >
+                  {pricingCta}
+                </Link>
+              </div>
             ) : null}
           </Reveal>
           <Reveal className="relative lg:col-span-5" delay={0.1}>

@@ -1,6 +1,5 @@
 "use client";
 
-import Link from "next/link";
 import {
   Target,
   Search,
@@ -124,22 +123,6 @@ export function WhyChooseSection() {
             );
           })}
         </div>
-
-        <Reveal delay={0.1}>
-          <div className="mt-12">
-            <Link
-              href="/#eligibilite"
-              className="inline-flex rounded-full px-7 py-3.5 text-[15px] font-semibold"
-              style={{
-                fontFamily: "var(--font-ui)",
-                background: "var(--brand)",
-                color: "var(--text-on-dark)",
-              }}
-            >
-              {t.cta}
-            </Link>
-          </div>
-        </Reveal>
       </div>
     </section>
   );

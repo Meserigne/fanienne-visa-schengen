@@ -1,23 +1,17 @@
 "use client";
 
-import { useEffect, useRef, useState, type FormEvent } from "react";
+import { useEffect, useState, type FormEvent } from "react";
 import { useLanguage } from "@/lib/language-context";
 import { Input } from "@/components/ui/input";
 import { Textarea } from "@/components/ui/textarea";
 import { Label } from "@/components/ui/label";
 import { Reveal } from "@/components/reveal";
 import { DestinationSelect } from "@/components/destination-select";
-import {
-  buildClientAutoresponse,
-  CONTACT_EMAIL,
-  SITE_URL,
-} from "@/lib/formsubmit";
+import { CONTACT_EMAIL } from "@/lib/formsubmit";
 import { useCmsDoc } from "@/lib/cms-context";
 
 const fieldClass =
   "h-auto rounded-xl border px-3.5 py-3.5 text-[17px] focus-visible:ring-2";
-
-const IFRAME_NAME = "fabienne_formsubmit_frame";
 
 type FormDoc = {
   title: string;
@@ -48,7 +42,8 @@ export function EligibilityForm() {
   const { lang } = useLanguage();
   const [sent, setSent] = useState(false);
   const [loading, setLoading] = useState(false);
-  const submittedRef = useRef(false);
+  const [error, setError] = useState<string | null>(null);
+  const [activationNote, setActivationNote] = useState<string | null>(null);
   const raw = useCmsDoc<FormDoc>("home.form");
   const t = {
     ...raw,
@@ -67,76 +62,93 @@ export function EligibilityForm() {
     }
   }, []);
 
-  const handleIframeLoad = () => {
-    if (!submittedRef.current) return;
-    submittedRef.current = false;
-    setLoading(false);
-    setSent(true);
-  };
-
-  const handleSubmit = (e: FormEvent<HTMLFormElement>) => {
+  const handleSubmit = async (e: FormEvent<HTMLFormElement>) => {
+    e.preventDefault();
     const form = e.currentTarget;
     const formData = new FormData(form);
-    const name = String(formData.get("name") || "").trim();
-    const profile = String(formData.get("Profil") || "").trim();
-    const destination = String(formData.get("Destination") || "").trim();
-    const email = String(formData.get("email") || "").trim();
-    const phone = String(formData.get("Telephone") || "").trim();
 
-    const subject = form.elements.namedItem("_subject") as HTMLInputElement | null;
-    const autoresponse = form.elements.namedItem(
-      "_autoresponse"
-    ) as HTMLInputElement | null;
-    const replyto = form.elements.namedItem("_replyto") as HTMLInputElement | null;
-    const next = form.elements.namedItem("_next") as HTMLInputElement | null;
+    const payload = {
+      name: String(formData.get("name") || "").trim(),
+      profile: String(formData.get("Profil") || "").trim(),
+      destination: String(formData.get("Destination") || "").trim(),
+      email: String(formData.get("email") || "").trim(),
+      phone: String(formData.get("Telephone") || "").trim(),
+      project: String(formData.get("Projet") || "").trim(),
+      lang,
+    };
 
-    if (subject) {
-      subject.value = `[Tukki] Nouvelle demande d'éligibilité - ${name}`;
-    }
-    if (autoresponse) {
-      autoresponse.value = buildClientAutoresponse({
-        name,
-        profile,
-        destination,
-        lang,
-      });
-    }
-    if (replyto) {
-      replyto.value = email;
-    }
-    if (next) {
-      // Fallback redirect if the iframe path is blocked.
-      next.value = `${window.location.origin}/?sent=1`;
-    }
+    setLoading(true);
+    setError(null);
+    setActivationNote(null);
 
-    // SMS confirmation in parallel with FormSubmit email (fire-and-forget).
-    if (phone) {
-      void fetch("/api/sms-confirm", {
+    try {
+      const response = await fetch("/api/eligibility", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({
-          name,
-          phone,
-          profile,
-          destination,
-          lang,
-        }),
-      }).catch(() => {
-        // Email path remains the primary confirmation channel.
+        body: JSON.stringify(payload),
       });
-    }
 
-    submittedRef.current = true;
-    setLoading(true);
+      const result = (await response.json().catch(() => ({}))) as {
+        ok?: boolean;
+        error?: string;
+        message?: string;
+        needsActivation?: boolean;
+        emailDelivered?: boolean;
+      };
 
-    // Safety: if iframe never loads, still show success after a short delay.
-    window.setTimeout(() => {
-      if (submittedRef.current) {
-        submittedRef.current = false;
-        setLoading(false);
-        setSent(true);
+      if (!response.ok || !result.ok) {
+        setError(
+          result.error ||
+            (lang === "en"
+              ? "Unable to send the request right now. Please try again shortly."
+              : "Impossible d'envoyer la demande pour le moment. Réessayez dans quelques instants."),
+        );
+        return;
       }
-    }, 4000);
+
+      // Browser-side FormSubmit often works when the server path is blocked by Cloudflare.
+      if (!result.emailDelivered) {
+        void fetch(`https://formsubmit.co/ajax/${encodeURIComponent(CONTACT_EMAIL)}`, {
+          method: "POST",
+          headers: {
+            "Content-Type": "application/json",
+            Accept: "application/json",
+          },
+          body: JSON.stringify({
+            name: payload.name,
+            email: payload.email,
+            phone: payload.phone || "Non renseigné",
+            profile: payload.profile,
+            destination: payload.destination,
+            project: payload.project || "Non renseigné",
+            _subject: `[Tukki] Nouvelle demande d'éligibilité - ${payload.name}`,
+            _template: "table",
+            _captcha: "false",
+            _replyto: payload.email,
+          }),
+        }).catch(() => {});
+      }
+
+      if (result.needsActivation || result.message) {
+        setActivationNote(
+          result.message ||
+            (lang === "en"
+              ? `Request saved. Please activate FormSubmit via the email sent to ${CONTACT_EMAIL}.`
+              : `Demande enregistrée. Activez FormSubmit via le lien reçu sur ${CONTACT_EMAIL}.`),
+        );
+      }
+
+      setSent(true);
+      form.reset();
+    } catch {
+      setError(
+        lang === "en"
+          ? "Network error. Please check your connection and try again."
+          : "Erreur réseau. Vérifiez votre connexion et réessayez.",
+      );
+    } finally {
+      setLoading(false);
+    }
   };
 
   return (
@@ -145,57 +157,52 @@ export function EligibilityForm() {
       className="relative overflow-hidden px-6 py-20 sm:px-10 lg:px-14 lg:py-28"
       style={{ background: "var(--surface-inverse)" }}
     >
-      {/* FormSubmit response stays hidden — user never sees the "Thanks!" page */}
-      <iframe
-        name={IFRAME_NAME}
-        title="form-submit"
-        className="pointer-events-none absolute h-0 w-0 opacity-0"
-        tabIndex={-1}
-        onLoad={handleIframeLoad}
+      <div
+        className="pointer-events-none absolute -left-24 top-20 h-80 w-80 rounded-full opacity-30 blur-3xl"
+        style={{ background: "rgba(232, 78, 27, 0.45)" }}
+      />
+      <div
+        className="pointer-events-none absolute -right-16 bottom-10 h-72 w-72 rounded-full opacity-25 blur-3xl"
+        style={{ background: "rgba(152, 225, 248, 0.35)" }}
       />
 
-      <div
-        className="pointer-events-none absolute -left-24 top-0 h-72 w-72 rounded-full opacity-40"
-        style={{
-          background: "radial-gradient(circle, rgba(232, 78, 27,0.35), transparent 70%)",
-        }}
-      />
       <div className="relative mx-auto grid max-w-[1400px] grid-cols-1 items-start gap-14 lg:grid-cols-2 lg:gap-20">
         <Reveal>
+          <p
+            className="mb-4 text-[13px] font-semibold uppercase"
+            style={{
+              fontFamily: "var(--font-ui)",
+              letterSpacing: "0.18em",
+              color: "var(--c-cobalt-300)",
+            }}
+          >
+            {t.subtitle}
+          </p>
           <h2
-            className="mb-3 max-w-none text-[clamp(1.55rem,2.6vw,2.45rem)] leading-[1.15] font-semibold tracking-tight lg:whitespace-nowrap"
-            style={{ fontFamily: "var(--font-display)", color: "var(--text-on-dark)" }}
+            className="mb-5 max-w-[18ch] text-[clamp(1.9rem,3.8vw,3.25rem)] leading-[1.08] font-semibold tracking-tight"
+            style={{
+              fontFamily: "var(--font-display)",
+              color: "var(--text-on-dark)",
+            }}
           >
             {t.title}
           </h2>
           <p
-            className="mb-4 max-w-[40ch] text-[18px] font-medium leading-[1.5]"
-            style={{ color: "var(--c-cyan-300)" }}
-          >
-            {t.subtitle}
-          </p>
-          <p
-            className="mb-4 max-w-[48ch] text-[17px] leading-[1.7]"
+            className="mb-4 max-w-[46ch] text-[17px] leading-[1.7]"
             style={{ color: "var(--text-on-dark-muted)" }}
           >
             {t.body}
           </p>
           <p
-            className="mb-8 max-w-[48ch] text-[16px] leading-[1.7]"
+            className="mb-8 max-w-[46ch] text-[16px] leading-[1.7]"
             style={{ color: "var(--text-on-dark-muted)" }}
           >
             {t.body2}
           </p>
-          <div
-            className="flex flex-col gap-3.5 text-[17px]"
-            style={{ color: "var(--text-on-dark-muted)" }}
-          >
+          <div className="flex flex-col gap-3.5 text-[15px]" style={{ color: "var(--text-on-dark-muted)" }}>
             {t.points.map((point) => (
-              <div key={point} className="flex items-start gap-3">
-                <span
-                  className="mt-1 inline-block h-1.5 w-1.5 shrink-0 rounded-full"
-                  style={{ background: "var(--c-cobalt-400)" }}
-                />
+              <div key={point} className="flex items-baseline gap-3">
+                <span style={{ color: "var(--c-cobalt-300)" }}>✓</span>
                 <span>{point}</span>
               </div>
             ))}
@@ -212,40 +219,13 @@ export function EligibilityForm() {
             }}
           >
             {!sent ? (
-              <form
-                action={`https://formsubmit.co/${CONTACT_EMAIL}`}
-                method="POST"
-                target={IFRAME_NAME}
-                onSubmit={handleSubmit}
-                className="flex flex-col gap-4.5"
-              >
+              <form onSubmit={handleSubmit} className="flex flex-col gap-4.5">
                 <p
                   className="mb-1 text-[15px] font-semibold"
                   style={{ fontFamily: "var(--font-display)", color: "var(--text-primary)" }}
                 >
                   {t.formTitle}
                 </p>
-                <input
-                  type="hidden"
-                  name="_subject"
-                  defaultValue="[Tukki] Nouvelle demande d'éligibilité"
-                />
-                <input type="hidden" name="_template" value="table" />
-                <input type="hidden" name="_captcha" value="false" />
-                <input type="hidden" name="_next" value={`${SITE_URL}/?sent=1`} />
-                <input type="hidden" name="_replyto" defaultValue="" />
-                <input
-                  type="hidden"
-                  name="_autoresponse"
-                  defaultValue="Bonjour, merci. Votre demande est bien reçue. Un conseiller Tukki vous recontacte sous peu. Cordialement, L'équipe Tukki Consulting"
-                />
-                <input
-                  type="text"
-                  name="_honey"
-                  className="hidden"
-                  tabIndex={-1}
-                  autoComplete="off"
-                />
 
                 <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
                   <div className="flex flex-col gap-1.5">
@@ -389,6 +369,19 @@ export function EligibilityForm() {
                   />
                 </div>
 
+                {error ? (
+                  <p
+                    className="rounded-xl px-4 py-3 text-[14px]"
+                    style={{
+                      background: "var(--status-danger-bg, #fee2e2)",
+                      color: "var(--status-danger, #b91c1c)",
+                    }}
+                    role="alert"
+                  >
+                    {error}
+                  </p>
+                ) : null}
+
                 <button
                   type="submit"
                   disabled={loading}
@@ -424,6 +417,17 @@ export function EligibilityForm() {
                   {t.sentTitle}
                 </h3>
                 <p style={{ color: "var(--text-secondary)", lineHeight: 1.7 }}>{t.sentBody}</p>
+                {activationNote ? (
+                  <p
+                    className="mt-5 rounded-xl px-4 py-3 text-[14px]"
+                    style={{
+                      background: "var(--status-warning-bg, #fff7ed)",
+                      color: "var(--status-warning, #9a3412)",
+                    }}
+                  >
+                    {activationNote}
+                  </p>
+                ) : null}
               </div>
             )}
           </div>

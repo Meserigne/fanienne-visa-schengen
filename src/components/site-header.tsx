@@ -38,13 +38,6 @@ export function SiteHeader() {
 
   const solid = scrolled || !onHome || open;
   const links = nav.links || [];
-  const hideHeaderCta = [
-    "/etudiants",
-    "/entreprises",
-    "/tourisme",
-    "/sante",
-    "/long-sejour",
-  ].includes(pathname);
 
   return (
     <header
@@ -134,19 +127,17 @@ export function SiteHeader() {
             ))}
           </div>
 
-          {!hideHeaderCta ? (
-            <Link
-              href={eligibilityHref}
-              className="hidden rounded-full px-5 py-2.5 text-sm font-semibold sm:inline-flex"
-              style={{
-                fontFamily: "var(--font-ui)",
-                background: "var(--brand)",
-                color: "var(--text-on-dark)",
-              }}
-            >
-              {nav.cta}
-            </Link>
-          ) : null}
+          <Link
+            href={eligibilityHref}
+            className="hidden rounded-full px-5 py-2.5 text-sm font-semibold sm:inline-flex"
+            style={{
+              fontFamily: "var(--font-ui)",
+              background: "var(--brand)",
+              color: "var(--text-on-dark)",
+            }}
+          >
+            {nav.cta}
+          </Link>
 
           <button
             type="button"
@@ -215,18 +206,16 @@ export function SiteHeader() {
                 {item.label}
               </Link>
             ))}
-            {!hideHeaderCta ? (
-              <Link
-                href={eligibilityHref}
-                className="mt-1 inline-flex w-fit rounded-full px-5 py-3 text-sm font-semibold"
-                style={{
-                  background: "var(--brand)",
-                  color: "var(--text-on-dark)",
-                }}
-              >
-                {nav.cta}
-              </Link>
-            ) : null}
+            <Link
+              href={eligibilityHref}
+              className="mt-1 inline-flex w-fit rounded-full px-5 py-3 text-sm font-semibold"
+              style={{
+                background: "var(--brand)",
+                color: "var(--text-on-dark)",
+              }}
+            >
+              {nav.cta}
+            </Link>
           </nav>
         </div>
       )}
