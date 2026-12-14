@@ -90,6 +90,10 @@ export const CMS_CATALOG: CmsDocDefinition[] = [
         },
         { href: "/sante", label: pair("Santé", "Health") },
         { href: "/long-sejour", label: pair("Long séjour", "Long stay") },
+        {
+          href: "/qui-nous-sommes",
+          label: pair("Qui nous sommes", "About us"),
+        },
       ],
       cta: pair("Envoyer ma demande", "Send my request"),
       menuOpen: pair("Menu", "Menu"),
