@@ -81,7 +81,7 @@ export const IMAGE_CATALOG: ImageCatalogItem[] = [
     key: "europeCity",
     label: "Page Étudiants · Photo secondaire",
     category: "pages",
-    defaultUrl: "/images/tukki/mont-saint-michel.jpg",
+    defaultUrl: "/images/tukki/students-detail.jpg",
   },
   {
     key: "business",
