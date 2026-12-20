@@ -3,6 +3,7 @@
 import { useEffect, useState } from "react";
 import Link from "next/link";
 import { BrandLogo } from "@/components/brand-logo";
+import { PaymentLogos } from "@/components/payment-logos";
 import { useLanguage } from "@/lib/language-context";
 import { useCmsDoc } from "@/lib/cms-context";
 
@@ -95,6 +96,7 @@ export function SiteFooter({
               {cfg.contactEmail}
             </a>
           </div>
+          <PaymentLogos tone="dark" />
           <div
             className="flex flex-wrap items-center gap-4 text-xs"
             style={{ fontFamily: "var(--font-ui)", color: "var(--c-ink-400)" }}
@@ -181,6 +183,9 @@ export function SiteFooter({
           >
             {cfg.contactEmail}
           </a>
+          <div className="pt-4">
+            <PaymentLogos tone="dark" />
+          </div>
         </div>
       </div>
       <div

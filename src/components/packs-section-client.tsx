@@ -16,6 +16,7 @@ import {
 } from "lucide-react";
 import { useLanguage } from "@/lib/language-context";
 import { Reveal } from "@/components/reveal";
+import { PaymentLogos } from "@/components/payment-logos";
 
 const ICONS: Record<string, LucideIcon> = {
   Plane,
@@ -178,6 +179,9 @@ export function PacksSectionClient({
               </Reveal>
             );
           })}
+        </div>
+        <div className="mt-12">
+          <PaymentLogos />
         </div>
       </div>
     </section>
