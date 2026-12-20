@@ -65,7 +65,7 @@ export function SiteHeader() {
         </Link>
 
         <nav
-          className="hidden items-center gap-4 text-[13px] lg:gap-6 lg:text-[15px] md:flex"
+          className="hidden items-center gap-3 text-[13px] xl:gap-5 xl:text-[14px] lg:flex"
           style={{
             fontFamily: "var(--font-ui)",
             color: solid ? "var(--text-secondary)" : "var(--text-on-dark-muted)",
@@ -77,7 +77,7 @@ export function SiteHeader() {
               <Link
                 key={item.href}
                 href={item.href}
-                className="pb-0.5 transition-colors"
+                className="whitespace-nowrap pb-0.5 transition-colors"
                 style={{
                   color: active
                     ? solid
@@ -141,7 +141,7 @@ export function SiteHeader() {
 
           <button
             type="button"
-            className="inline-flex h-10 w-10 items-center justify-center rounded-full border md:hidden"
+            className="inline-flex h-10 w-10 items-center justify-center rounded-full border lg:hidden"
             aria-label={open ? nav.menuClose : nav.menuOpen}
             aria-expanded={open}
             onClick={() => setOpen((v) => !v)}
@@ -186,7 +186,7 @@ export function SiteHeader() {
 
       {open && (
         <div
-          className="border-t px-6 py-5 md:hidden"
+          className="border-t px-6 py-5 lg:hidden"
           style={{
             borderColor: "var(--border-default)",
             background: "var(--surface-card)",
