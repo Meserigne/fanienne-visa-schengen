@@ -65,7 +65,7 @@ export function SiteHeader() {
         </Link>
 
         <nav
-          className="hidden items-center gap-5 text-[14px] lg:gap-7 lg:text-[15px] md:flex"
+          className="hidden items-center gap-4 text-[13px] lg:gap-6 lg:text-[15px] md:flex"
           style={{
             fontFamily: "var(--font-ui)",
             color: solid ? "var(--text-secondary)" : "var(--text-on-dark-muted)",

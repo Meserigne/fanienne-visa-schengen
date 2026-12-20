@@ -93,7 +93,7 @@ export const IMAGE_CATALOG: ImageCatalogItem[] = [
     key: "visaIllustration",
     label: "Page Professionnels · Illustration visa",
     category: "pages",
-    defaultUrl: "/images/visa-schengen.svg",
+    defaultUrl: "/images/tukki/business-suit.jpg",
   },
   {
     key: "tourismDetail",
@@ -111,13 +111,13 @@ export const IMAGE_CATALOG: ImageCatalogItem[] = [
     key: "longStay",
     label: "Page Long séjour · Hero",
     category: "pages",
-    defaultUrl: u("1529156069898-49953e39b3ac", 1200),
+    defaultUrl: "/images/tukki/long-stay-family.jpg",
   },
   {
     key: "longStayDetail",
     label: "Page Long séjour · Photo secondaire",
     category: "pages",
-    defaultUrl: u("1486406146926-c627a92ad1ab", 1400),
+    defaultUrl: "/images/tukki/long-stay-couple.jpg",
   },
   {
     key: "about",

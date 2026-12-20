@@ -92,7 +92,7 @@ export const CMS_CATALOG: CmsDocDefinition[] = [
         { href: "/long-sejour", label: pair("Long séjour", "Long stay") },
         {
           href: "/qui-nous-sommes",
-          label: pair("Qui nous sommes", "About us"),
+          label: pair("Qui sommes nous ?", "About us"),
         },
       ],
       cta: pair("Envoyer ma demande", "Send my request"),
