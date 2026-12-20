@@ -21,21 +21,60 @@ const CANONICAL_PATHS = new Map(
   ].map((path) => [path.toLowerCase(), path]),
 );
 
+/** Human-readable aliases such as /Long séjour or /Santé. */
+const PATH_ALIASES = new Map<string, string>([
+  ["/long-sejour", "/long-sejour"],
+  ["/longsejour", "/long-sejour"],
+  ["/sejour", "/long-sejour"],
+  ["/sante", "/sante"],
+  ["/sante-soins", "/sante"],
+  ["/sante-soins-medicaux", "/sante"],
+  ["/professionnels", "/entreprises"],
+  ["/professionnel", "/entreprises"],
+  ["/tourisme-famille", "/tourisme"],
+  ["/qui-sommes-nous", "/qui-nous-sommes"],
+  ["/qui-nous-sommes", "/qui-nous-sommes"],
+]);
+
 function getSecret() {
   const secret = process.env.AUTH_SECRET || process.env.ADMIN_PASSWORD;
   if (!secret) return null;
   return new TextEncoder().encode(secret);
 }
 
+function foldPath(pathname: string): string {
+  let decoded = pathname;
+  try {
+    decoded = decodeURIComponent(pathname);
+  } catch {
+    decoded = pathname;
+  }
+
+  const folded = decoded
+    .normalize("NFD")
+    .replace(/\p{M}/gu, "")
+    .toLowerCase()
+    .replace(/['’]/g, "")
+    .replace(/[^a-z0-9/]+/g, "-")
+    .replace(/\/+/g, "/")
+    .replace(/-+/g, "-")
+    .replace(/^-|-$/g, "")
+    .replace(/\/$/, "");
+
+  return folded || "/";
+}
+
 function normalizePublicPath(pathname: string): string | null {
   if (pathname === "/") return null;
 
-  const lowered = pathname.toLowerCase();
-  const canonical = CANONICAL_PATHS.get(lowered);
+  const folded = foldPath(pathname);
+  const canonical =
+    PATH_ALIASES.get(folded) || CANONICAL_PATHS.get(folded) || null;
   if (canonical && canonical !== pathname) {
     return canonical;
   }
 
+  const lowered = pathname.toLowerCase();
   // Any /Admin/... casing → keep admin path structure but normalize known prefixes
   if (lowered.startsWith("/admin/") && pathname !== lowered) {
     return lowered;

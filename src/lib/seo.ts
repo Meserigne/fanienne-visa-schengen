@@ -77,6 +77,18 @@ export const seo = {
       "accompagnement visa médical Dakar",
     ],
   },
+  longSejour: {
+    title: "Visa long séjour · Installation en Europe | Tukki Consulting",
+    description:
+      "Préparez votre visa long séjour depuis Dakar : projet, ressources, hébergement et pièces consulaires. Tukki Consulting.",
+    keywords: [
+      "visa long séjour",
+      "visa long séjour France Sénégal",
+      "VLS Dakar",
+      "installation Europe visa",
+      "accompagnement visa long séjour Dakar",
+    ],
+  },
   about: {
     title: "Qui nous sommes | Tukki Consulting Dakar",
     description:
