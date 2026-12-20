@@ -77,8 +77,9 @@ export function AiChat() {
 
   const goToForm = () => {
     setOpen(false);
-    const href = pathname === "/" ? "#eligibilite" : "/#eligibilite";
-    if (pathname === "/") {
+    const onFormPage = pathname === "/" || pathname === "/nous-contacter";
+    const href = onFormPage ? "#eligibilite" : "/#eligibilite";
+    if (onFormPage) {
       document.getElementById("eligibilite")?.scrollIntoView({ behavior: "smooth" });
       window.history.replaceState({}, "", "#eligibilite");
     } else {

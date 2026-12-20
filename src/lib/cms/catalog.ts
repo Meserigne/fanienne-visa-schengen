@@ -94,6 +94,10 @@ export const CMS_CATALOG: CmsDocDefinition[] = [
           href: "/qui-nous-sommes",
           label: pair("Qui sommes nous ?", "About us"),
         },
+        {
+          href: "/nous-contacter",
+          label: pair("Nous contacter", "Contact us"),
+        },
       ],
       cta: pair("Envoyer ma demande", "Send my request"),
       menuOpen: pair("Menu", "Menu"),

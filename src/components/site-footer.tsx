@@ -111,6 +111,12 @@ export function SiteFooter({
               {footer.about}
             </Link>
             <Link
+              href="/nous-contacter"
+              className="transition-colors hover:text-white"
+            >
+              {lang === "fr" ? "Nous contacter" : "Contact us"}
+            </Link>
+            <Link
               href="/politique-de-confidentialite"
               className="transition-colors hover:text-white"
             >
@@ -201,6 +207,12 @@ export function SiteFooter({
             className="transition-colors hover:text-white"
           >
             {footer.about}
+          </Link>
+          <Link
+            href="/nous-contacter"
+            className="transition-colors hover:text-white"
+          >
+            {lang === "fr" ? "Nous contacter" : "Contact us"}
           </Link>
           <Link
             href="/politique-de-confidentialite"

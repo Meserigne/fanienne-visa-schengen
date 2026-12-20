@@ -101,6 +101,17 @@ export const seo = {
       "conseil visa Schengen",
     ],
   },
+  contact: {
+    title: "Nous contacter | Tukki Consulting Dakar",
+    description:
+      "Contactez Tukki Consulting à Dakar : WhatsApp, e-mail, adresse et formulaire pour votre demande de visa Schengen.",
+    keywords: [
+      "contacter Tukki Consulting",
+      "visa Schengen Dakar contact",
+      "WhatsApp Tukki Consulting",
+      "cabinet visa Dakar adresse",
+    ],
+  },
   privacy: {
     title: "Politique de confidentialité | Tukki Consulting",
     description:

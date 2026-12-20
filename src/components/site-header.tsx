@@ -18,7 +18,10 @@ export function SiteHeader() {
   const { lang, setLang } = useLanguage();
   const pathname = usePathname();
   const nav = useCmsDoc<NavDoc>("nav");
-  const eligibilityHref = pathname === "/" ? "#eligibilite" : "/#eligibilite";
+  const eligibilityHref =
+    pathname === "/" || pathname === "/nous-contacter"
+      ? "#eligibilite"
+      : "/#eligibilite";
   const [open, setOpen] = useState(false);
   const [scrolled, setScrolled] = useState(false);
   const onHome = pathname === "/";

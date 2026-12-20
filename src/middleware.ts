@@ -15,6 +15,7 @@ const CANONICAL_PATHS = new Map(
     "/long-sejour",
     "/artistes",
     "/qui-nous-sommes",
+    "/nous-contacter",
     "/politique-de-confidentialite",
     "/admin",
     "/admin/login",
@@ -34,6 +35,9 @@ const PATH_ALIASES = new Map<string, string>([
   ["/tourisme-famille", "/tourisme"],
   ["/qui-sommes-nous", "/qui-nous-sommes"],
   ["/qui-nous-sommes", "/qui-nous-sommes"],
+  ["/contact", "/nous-contacter"],
+  ["/contactez-nous", "/nous-contacter"],
+  ["/nous-contacter", "/nous-contacter"],
 ]);
 
 function getSecret() {
